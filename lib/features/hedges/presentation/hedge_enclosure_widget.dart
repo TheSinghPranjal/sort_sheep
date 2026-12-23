@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/sketch.dart';
+import '../../gameplay/presentation/widgets/candy.dart';
 import '../../gameplay/domain/entities/hedge.dart';
 import '../../gameplay/domain/entities/sheep.dart';
 import '../../gameplay/presentation/controllers/game_clock.dart';
@@ -186,7 +187,7 @@ class _HedgeEnclosureWidgetState extends State<HedgeEnclosureWidget>
       if (widget.mark case final ok?)
         Align(
           alignment: const Alignment(0, -.95),
-          child: SketchIcon(ok ? 'check' : 'cross', size: widget.width * .42),
+          child: CandyIcon(ok ? 'check' : 'cross', size: widget.width * .42),
         ),
     ];
   }
@@ -326,7 +327,7 @@ class _Halo extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
     painter: _HaloPainter(
       highlight == HedgeHighlight.hintTarget
-          ? const Color(0xFF7FBF6A)
+          ? const Color(0xFF12B5FF)
           : AppColors.of(context).gold,
       seed,
     ),

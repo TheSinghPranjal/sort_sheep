@@ -1,9 +1,7 @@
-"""The one master sheep. Colours and poses are parameters, never redrawn."""
+"""What every sheep has in common: colours, hair clips and poses. Drawn by game_art.py and home_art.py."""
 import math
 
-from PIL import Image
-
-from sketch import INK, add_paper, cloud, ell, flower, g, hatch, mix, outline, path, render, shape
+from sketch import INK, ell, flower, g, path
 
 W, H = 288, 256
 # wool, hair clip
@@ -22,7 +20,6 @@ POSES = [
     dict(eyes='sleep', mouth='sleep', ears=12, zzz=True),
     dict(eyes='happy', mouth='open', ears=-26, legs='fly', sparkle=True),
 ]
-FACE, EAR = '#FBE6D0', '#F2B9A8'
 
 
 def clip(kind, x, y):
@@ -42,114 +39,3 @@ def clip(kind, x, y):
         'snow': lambda: ell(x, y, 18, 18, '#EAF4FB', INK, 2.2) + path(''.join(f'M{x - 12 * math.cos(a):.1f},{y - 12 * math.sin(a):.1f}L{x + 12 * math.cos(a):.1f},{y + 12 * math.sin(a):.1f}' for a in (0, 1.047, 2.094)), stroke='#5A8FC0', sw=3.4),
     }[kind]()
     return g(s)
-
-
-def legs(kind, wool):
-    out = ''
-    spots = {  # x, top y, length, lean
-        'stand': [(98, 204, 38, 0), (124, 210, 36, 0), (164, 210, 36, 0), (190, 204, 38, 0)],
-        'crouch': [(92, 196, 46, -5), (122, 200, 46, -2), (166, 200, 46, 2), (196, 196, 46, 5)],
-        'dangle': [(102, 204, 42, 3), (126, 208, 42, 2), (162, 208, 42, -2), (186, 204, 42, -3)],
-        'fly': [(84, 198, 34, -18), (116, 206, 36, -8), (172, 206, 36, 8), (204, 198, 34, 18)],
-    }[kind]
-    for x, y, n, lean in spots:
-        bx = x + lean
-        out += shape(f'M{x - 10},{y}L{bx - 9},{y + n - 10}L{bx + 9},{y + n - 10}L{x + 10},{y}Z', mix(FACE, '#D9B99A', .35), 2.8)
-        out += shape(f'M{bx - 10},{y + n - 12}Q{bx - 12},{y + n} {bx - 8},{y + n + 1}L{bx + 8},{y + n + 1}Q{bx + 12},{y + n} {bx + 10},{y + n - 12}Z', '#8A6A55', 2.8)
-    return out
-
-
-def curls(wool, ink):
-    """Little hand-drawn spirals all over the fleece."""
-    out = ''
-    for x, y, r, f in [(72, 108, 12, 1), (64, 146, 11, 1), (84, 180, 11, 1), (216, 108, 12, -1), (224, 146, 11, -1),
-                       (204, 180, 11, -1), (102, 78, 11, 1), (186, 78, 11, -1), (118, 206, 9, 1), (170, 206, 9, -1)]:
-        out += path(f'M{x - r * f},{y}a{r},{r} 0 1 {1 if f > 0 else 0} {r * f},{r}a{r * .6},{r * .6} 0 0 {0 if f < 0 else 1} {-r * .55 * f},{-r * .8}', stroke=ink, sw=2.6, op=.75)
-    return g(out, 'pencil')
-
-
-def face(look, eyes, mouth, ears):
-    cx, cy, dx = 144, 148, look * 9
-    s = ''
-    for side in (-1, 1):  # floppy ears
-        ex, ey = cx + side * 44, cy - 14
-        d = f'M{ex},{ey - 10}C{ex + side * 26},{ey - 20} {ex + side * 46},{ey + 4} {ex + side * 38},{ey + 24}C{ex + side * 24},{ey + 30} {ex + side * 6},{ey + 20} {ex},{ey + 10}Z'
-        inner = f'M{ex + side * 8},{ey}C{ex + side * 22},{ey - 6} {ex + side * 34},{ey + 6} {ex + side * 30},{ey + 18}C{ex + side * 20},{ey + 18} {ex + side * 10},{ey + 10} {ex + side * 8},{ey}Z'
-        s += f'<g transform="rotate({side * ears} {ex} {ey})">{shape(d, FACE, 3, wash="washS")}{g(path(inner, EAR), "wash")}</g>'
-    head = f'M{cx},{cy - 46}C{cx + 36},{cy - 46} {cx + 52},{cy - 18} {cx + 48},{cy + 10}C{cx + 44},{cy + 36} {cx + 22},{cy + 46} {cx},{cy + 46}C{cx - 22},{cy + 46} {cx - 44},{cy + 36} {cx - 48},{cy + 10}C{cx - 52},{cy - 18} {cx - 36},{cy - 46} {cx},{cy - 46}Z'
-    s += shape(head, FACE, 3.4, wash='washS')
-    for side in (-1, 1):
-        s += g(ell(cx + dx + side * 33, cy + 16, 11, 7.5, '#F29A96', op=.62), 'blurS')
-        x, y = cx + dx + side * 21, cy - 2
-        dark = '#4A352B'
-        if eyes in ('open', 'wide'):
-            r = 1.18 if eyes == 'wide' else 1
-            s += ell(x, y, 10.5 * r, 13.5 * r, dark)
-            s += ell(x + look * 3 - 3, y - 5, 4.3 * r, 5 * r, '#FFFFFF') + ell(x + look * 3 + 4, y + 5, 2.2, 2.4, '#FFFFFF', op=.85)
-            s += path(f'M{x + side * 8},{y - 11}l{side * 6},-5M{x + side * 11},{y - 6}l{side * 6},-2', stroke=dark, sw=2.2)
-        elif eyes == 'happy':
-            s += path(f'M{x - 11},{y + 5}Q{x},{y - 13} {x + 11},{y + 5}', stroke=dark, sw=4.4)
-        else:
-            dip = 10 if eyes == 'sleep' else 8
-            s += path(f'M{x - 11},{y + 1}Q{x},{y + dip} {x + 11},{y + 1}M{x + side * 9},{y + 4}l{side * 5},4', stroke=dark, sw=3.8)
-    nx, ny = cx + dx * 1.15, cy + 15
-    s += path(f'M{nx - 8},{ny - 3}Q{nx},{ny - 8} {nx + 8},{ny - 3}Q{nx + 5},{ny + 6} {nx},{ny + 7}Q{nx - 5},{ny + 6} {nx - 8},{ny - 3}Z', '#EE8E92', INK, 2)
-    m = ny + 8
-    if mouth == 'open':
-        s += path(f'M{nx - 12},{m + 2}Q{nx},{m + 7} {nx + 12},{m + 2}Q{nx + 8},{m + 18} {nx},{m + 18}Q{nx - 8},{m + 18} {nx - 12},{m + 2}Z', '#B4545C', INK, 2.4) + ell(nx, m + 14, 5, 3, '#F3A0A0')
-    elif mouth == 'o':
-        s += ell(nx, m + 8, 5.5, 7, '#B4545C', INK, 2.4)
-    else:
-        k = 5 if mouth == 'sleep' else 8
-        s += path(f'M{nx},{m - 1}v4M{nx - 12},{m + 2}Q{nx - 6},{m + 2 + k} {nx},{m + 3}Q{nx + 6},{m + 2 + k} {nx + 12},{m + 2}', stroke=INK, sw=2.8)
-    return s
-
-
-def sheep(color, look=0, eyes='open', mouth='smile', legs_='stand', ears=0, sx=1.0, sy=1.0, zzz=False, sparkle=False):
-    wool, clip_kind = COLORS[color]
-    white = color == 'white'
-    deep = mix(wool, '#B09C86', .55) if white else mix(wool, '#6B4A5A', .34)
-    light = mix(wool, '#FFFFFF', .5)
-    body_d = cloud(144, 134, 93, 73, 13, phase=-1.57 + .2416)
-    tuft_d = cloud(144, 98, 42, 18, 9, phase=-1.57)
-    s = legs(legs_, wool)
-    s += shape(body_d, wool, 4)
-    s += f'<clipPath id="fleece"><path d="{body_d}"/></clipPath><g clip-path="url(#fleece)">'
-    s += g(ell(144, 196, 84, 20, deep, op=.34), 'blur') + g(ell(112, 86, 46, 20, light, op=.8), 'blur')
-    s += hatch(60, 168, 232, 206, 8, deep, op=.85, sw=2) + hatch(196, 96, 238, 176, 8, deep, op=.6, sw=1.8) + '</g>'
-    s += outline(body_d, 4)
-    s += curls(wool, deep)
-    s += face(look, eyes, mouth, ears)
-    s += shape(tuft_d, mix(wool, '#FFFFFF', .14), 3.4)
-    s += g(path('M118,100a9,9 0 1 1 9,9M142,94a9,9 0 1 1 9,9M164,102a8,8 0 1 1 8,7', stroke=deep, sw=2.4, op=.75), 'pencil')
-    s += clip(clip_kind, 180, 92)
-    out = f'<g transform="translate(144 246) scale({sx} {sy}) translate(-144 -246)">{s}</g>'
-    if zzz:
-        out += path('M226,50h16l-16,18h16M250,24h12l-12,13h12', stroke='#7C8FB0', sw=4)
-    if sparkle:
-        out += ''.join(path(f'M{x},{y - 11}Q{x},{y} {x + 11},{y}Q{x},{y} {x},{y + 11}Q{x},{y} {x - 11},{y}Q{x},{y} {x},{y - 11}Z', '#F7D36B', '#C99A3C', 1.6) for x, y in [(38, 52), (250, 44), (262, 92)])
-    return out
-
-
-def shy_sheep():
-    """The mystery sheep: same body in undyed paper wool, hiding its face behind a question mark."""
-    wool, deep = '#D8CBB6', '#9C8A72'
-    body_d, tuft_d = cloud(144, 134, 93, 73, 13, phase=-1.57 + .2416), cloud(144, 98, 42, 18, 9, phase=-1.57)
-    s = legs('stand', wool) + shape(body_d, wool, 4)
-    s += f'<clipPath id="fleece"><path d="{body_d}"/></clipPath><g clip-path="url(#fleece)">'
-    s += hatch(50, 70, 240, 206, 9, deep, op=.6, sw=2) + g(ell(144, 196, 84, 20, deep, op=.34), 'blur') + '</g>'
-    s += outline(body_d, 4) + curls(wool, deep)
-    s += g(ell(144, 146, 47, 47, '#FFF6E4', INK, 3.4), 'washS')
-    s += g(path('M127,134C126,112 164,110 163,133C162,148 145,147 145,160', stroke='#8A6A55', sw=11), 'pencil')
-    s += ell(145, 176, 6.5, 6.5, '#8A6A55') + shape(tuft_d, mix(wool, '#FFFFFF', .2), 3.4)
-    return add_paper(render(s, W, H), .07, seed=4)
-
-
-def sheet(color):
-    img = Image.new('RGBA', (W * 4, H * 4))
-    for i, pose in enumerate(POSES):
-        p = dict(pose)
-        if 'legs' in p:
-            p['legs_'] = p.pop('legs')
-        img.paste(render(sheep(color, **p), W, H), (W * (i % 4), H * (i // 4)))
-    return add_paper(img, .07, seed=4)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws every image in the game. Usage: python3 tool/art/generate_art.py [sheep|shy|hedges|scenery|icons|app]"""
+"""Draws the pencil-and-watercolour images; see also world_art.py, game_art.py and home_art.py. Usage: python3 tool/art/generate_art.py [scenery|icons|app]"""
 import json
 import math
 import sys
@@ -9,8 +9,7 @@ from PIL import Image, ImageDraw
 
 import garden_art
 import icon_art
-import sheep_art
-from sketch import add_paper, render
+from sketch import render
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets/images'
@@ -22,32 +21,10 @@ def save(img, name, quality=90):
     img.save(file, quality=quality, method=6)
 
 
-def sheep():
-    for color in sheep_art.COLORS:
-        print('  ', color)
-        save(sheep_art.sheet(color), f'sheep/{color}')
-
-
-def shy():
-    save(sheep_art.shy_sheep(), 'sheep/shy')
-
-
-def hedges():
-    for capacity in (4, 5, 6, 8, 10):
-        save(garden_art.pen_back(capacity), f'hedges/pen_back_{capacity}')
-        save(garden_art.pen_front(capacity), f'hedges/pen_front_{capacity}')
-    for name in ('gate', 'arch', 'badge'):
-        save(getattr(garden_art, name)(), f'hedges/{name}')
-
-
 def scenery():
     save(garden_art.garden(1080, 2160), 'backgrounds/garden_portrait', 82)
     save(garden_art.garden(2160, 1200, 5), 'backgrounds/garden_landscape', 82)
     save(garden_art.paper(), 'backgrounds/paper', 85)
-    for name, draw in garden_art.DECORATIONS.items():
-        save(add_paper(draw(), .06), f'decorations/{name}')
-    for name, svg in garden_art.effects().items():
-        save(render(svg, 96, 96), f'effects/{name}')
 
 
 def icons():
@@ -105,6 +82,6 @@ def app():
 
 
 if __name__ == '__main__':
-    for step in sys.argv[1:] or ['sheep', 'shy', 'hedges', 'scenery', 'icons', 'app']:
+    for step in sys.argv[1:] or ['scenery', 'icons', 'app']:
         globals()[step]()
         print('drew', step)

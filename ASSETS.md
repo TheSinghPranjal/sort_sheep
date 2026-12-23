@@ -1,9 +1,12 @@
 # Asset inventory
 
-Style: pencil outline `#6B5344` with a slight wobble, watercolour fill, paper grain, no pure black.
-All images are WebP with alpha except backgrounds. Rebuild: `python3 tool/art/generate_art.py`
+Style: bright and glossy, with saturated gradients, soft highlights and dark brown outlines. Only `images/backgrounds` and `images/icons`,
+no longer shown in the game, are in the earlier pencil-and-watercolour style.
+All images are WebP with alpha except backgrounds. Rebuild the earlier set: `python3 tool/art/generate_art.py`
 (needs Pillow, numpy and `rsvg-convert`).
-The home screen has its own bright, glossy set in `images/home`: `python3 tool/art/home_art.py`. Audio: `python3 tool/audio/generate_audio.py` (needs numpy).
+The home screen set is in `images/home`: `python3 tool/art/home_art.py`. Audio: `python3 tool/audio/generate_audio.py` (needs numpy).
+The puzzle screen (sheep, hedges, most of `images/game`, four of the effects): `python3 tool/art/game_art.py`
+The level map, garden decorations, butterflies and card icons: `python3 tool/art/world_art.py`
 
 | Asset | Size (px) | Alpha | Notes |
 |---|---|---|---|
@@ -11,15 +14,20 @@ The home screen has its own bright, glossy set in `images/home`: `python3 tool/a
 | `images/sheep/shy.webp` | 288 x 256 | yes | mystery sheep, one frame, gives no colour away |
 | `images/hedges/pen_back_<n>.webp` x5 | 440 x 980 + 190 per sheep over 4 | yes | for 4, 5, 6, 8 and 10 sheep; interior, floor, contact shadow |
 | `images/hedges/pen_front_<n>.webp` x5 | as above | yes | side walls and curved base, drawn over the sheep |
+| `images/game/garden_portrait.webp`, `garden_landscape.webp` | 1080 x 2160, 2160 x 1200 | no | puzzle backdrop |
+| `images/game/corner.webp`, `plaque.webp` | 340 x 280, 80 x 128 | yes | bottom corner planting; leaves around the level sign |
+| `images/game/lawn.webp` | 1120 x 1248 | no | level map grass, tiles both ways |
+| `images/game/map_top.webp`, `map_bush.webp` | 2160 x 400, 220 x 150 | yes | top of the level map; beside each tier title |
+| `images/game/icon_*.webp` | 128 x 128 | yes | icons outside the home screen |
 | `images/hedges/gate.webp` | 300 x 170 | yes | hinge on the left edge |
 | `images/hedges/arch.webp` | 440 x 220 | yes | flowering branches that grow when a pen closes |
 | `images/hedges/badge.webp` | 128 x 128 | yes | completion rosette |
-| `images/backgrounds/garden_portrait.webp` | 1080 x 2160 | no | |
-| `images/backgrounds/garden_landscape.webp` | 2160 x 1200 | no | |
-| `images/backgrounds/paper.webp` | 512 x 512 | no | tiling paper |
+| `images/backgrounds/garden_portrait.webp` | 1080 x 2160 | no | unused |
+| `images/backgrounds/garden_landscape.webp` | 2160 x 1200 | no | unused |
+| `images/backgrounds/paper.webp` | 512 x 512 | no | tiling paper, unused |
 | `images/decorations/*.webp` x8 | up to 420 x 420 | yes | unlockable garden items |
 | `images/effects/*.webp` | 96 x 96 | yes | heart, leaf, petal, butterfly, flower |
-| `images/icons/*.webp` | 128 x 128 | yes | interface icons outside the home screen |
+| `images/icons/*.webp` | 128 x 128 | yes | earlier interface icons, unused |
 | `images/home/garden_portrait.webp`, `garden_landscape.webp` | 1080 x 2340, 2160 x 1200 | no | home backdrop, sign posts included |
 | `images/home/sign.webp` | 1160 x 470 | yes | title sign, lettering included |
 | `images/home/corner.webp`, `meadow.webp` | 380 x 400, 720 x 180 | yes | bottom corner planting; flowers and stones by the flock |

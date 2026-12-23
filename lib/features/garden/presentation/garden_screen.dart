@@ -2,8 +2,8 @@ import 'package:flutter/material.dart' hide Decoration;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/audio/audio_manager.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/sketch.dart';
+import '../../gameplay/presentation/widgets/candy.dart';
+import '../../home/presentation/glossy.dart';
 import '../../powerups/domain/power_up_manager.dart';
 import '../domain/garden_controller.dart';
 import 'garden_scene.dart';
@@ -14,7 +14,6 @@ class GardenScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final garden = ref.watch(gardenProvider);
     final coins = ref.watch(powerUpManagerProvider).coins;
     return Scaffold(
@@ -28,25 +27,22 @@ class GardenScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     children: [
-                      SketchButton.icon(
-                        'back',
-                        label: 'Back',
-                        onPressed: () => Navigator.maybePop(context),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+                        child: Align(
                           alignment: Alignment.centerLeft,
-                          child: Text('My garden', style: text.headlineMedium),
+                          child: LeafSign(
+                            onBack: () => Navigator.maybePop(context),
+                            child: const GlossyText('My garden', size: 26),
+                          ),
                         ),
                       ),
-                      CoinTag(coins),
+                      const SizedBox(width: 14),
+                      CandyCoins(coins),
                     ],
                   ),
                 ),
                 const Spacer(),
-                SketchPanel(
+                CandyPanel(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 9,
@@ -55,7 +51,9 @@ class GardenScreen extends ConsumerWidget {
                     garden.isEmpty
                         ? 'Solve puzzles to earn coins for your garden'
                         : 'Drag things where you like them',
-                    style: text.bodyLarge,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(color: glossyInk),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -98,7 +96,6 @@ class _ShopCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final shop = ref.read(gardenProvider.notifier);
     final owned = placed != null;
     final status = !owned
@@ -108,14 +105,12 @@ class _ShopCard extends ConsumerWidget {
         : 'Put out';
     return SizedBox(
       width: 128,
-      child: SketchButton(
+      child: CandyButton(
         label: owned
             ? '${decoration.title}, $status'
             : 'Buy ${decoration.title} for ${decoration.price} coins',
-        seed: decoration.index + 1,
-        color: owned
-            ? AppColors.of(context).lightLeaf
-            : AppColors.of(context).paper,
+        color: owned ? CandyColor.leaf : CandyColor.cream,
+        fade: .6,
         onPressed: owned
             ? () => shop.toggle(decoration)
             : affordable
@@ -133,13 +128,19 @@ class _ShopCard extends ConsumerWidget {
                 fit: BoxFit.contain,
               ),
             ),
-            FittedBox(child: Text(decoration.title, style: text.bodyMedium)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: GlossyText(decoration.title, size: 16),
+              ),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (!owned) const SketchIcon('coin', size: 20),
+                if (!owned) const HomeImage('icon_coin', size: 20),
                 const SizedBox(width: 4),
-                Text(status, style: text.titleMedium?.copyWith(height: 1.1)),
+                GlossyText(status, size: owned ? 15 : 19),
               ],
             ),
           ],

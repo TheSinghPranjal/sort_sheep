@@ -117,19 +117,10 @@ def fleece(puffs, ink, sw=4):
                          for x, y, r in puffs)
 
 
-def sheep(color, look=0, eyes='open', mouth='smile', legs='stand', ears=0, sx=1.0, sy=1.0, zzz=False, sparkle=False):
-    light, base, deep, ink = WOOL[color]
-    s = ''
-    for x, y, lean in [(98, 198, -14), (190, 198, 14), (124, 204, -6), (164, 204, 6)]:
-        n, lean = (34, lean) if legs == 'fly' else (40, 0)
-        s += path(f'M{x - 11},{y}L{x + lean - 11},{y + n}Q{x + lean},{y + n + 4} {x + lean + 11},{y + n}L{x + 11},{y}Z', 'url(#leg)', FACE_INK, 3)
-        s += path(f'M{x + lean - 12},{y + n - 13}h24l1,13q-1,4 -5,4h-16q-4,0 -5,-4Z', '#7A3B1E', '#4A1E0C', 3)
-        s += path(f'M{x + lean - 7},{y + n - 8}h8', stroke='#B8714A', sw=3)
-    body = ring(144, 134, 72, 56, 13, 24)
-    s += fleece(body, ink) + ell(144, 134, 78, 60, 'url(#puff)')
-    s += ''.join(ell(x, y, r, r, 'url(#puff)') for x, y, r in sorted(ring(144, 136, 56, 42, 10, 21), key=lambda p: -p[1]))
-
+def head(look, eyes, mouth, ears):
+    """Ears and face, as (gradients, drawing)."""
     cx, cy, dx = 144, 148, look * 8
+    s = ''
     for side in (-1, 1):
         ex, ey = cx + side * 42, cy - 12
         d = f'M{ex},{ey - 12}C{ex + side * 26},{ey - 24} {ex + side * 50},{ey + 2} {ex + side * 41},{ey + 24}C{ex + side * 26},{ey + 32} {ex + side * 6},{ey + 22} {ex},{ey + 12}Z'
@@ -154,12 +145,32 @@ def sheep(color, look=0, eyes='open', mouth='smile', legs='stand', ears=0, sx=1.
     m = ny + 8
     if mouth == 'open':
         s += path(f'M{nx - 12},{m + 2}Q{nx},{m + 7} {nx + 12},{m + 2}Q{nx + 8},{m + 18} {nx},{m + 18}Q{nx - 8},{m + 18} {nx - 12},{m + 2}Z', '#C4203F', FACE_INK, 2.6) + ell(nx, m + 14, 5, 3, '#FF8F9F')
+    elif mouth == 'o':
+        s += ell(nx, m + 9, 6, 7.5, '#C4203F', FACE_INK, 2.6)
     else:
         s += path(f'M{nx},{m - 1}v4M{nx - 12},{m + 2}Q{nx - 6},{m + 10} {nx},{m + 3}Q{nx + 6},{m + 10} {nx + 12},{m + 2}', stroke=FACE_INK, sw=3)
+    defs = (radial('face', '#FFF6E6', FACE, '#FFCB9E', .45, .35)
+            + '<radialGradient id="blush"><stop offset="0" stop-color="#FF5F7F" stop-opacity=".75"/><stop offset="1" stop-color="#FF5F7F" stop-opacity="0"/></radialGradient>')
+    return defs, s
+
+
+def sheep(color, look=0, eyes='open', mouth='smile', legs='stand', ears=0, sx=1.0, sy=1.0, zzz=False, sparkle=False):
+    light, base, deep, ink = WOOL[color]
+    s = ''
+    for x, y, lean in [(98, 198, -14), (190, 198, 14), (124, 204, -6), (164, 204, 6)]:
+        n, lean = (34, lean) if legs == 'fly' else (40, 0)
+        s += path(f'M{x - 11},{y}L{x + lean - 11},{y + n}Q{x + lean},{y + n + 4} {x + lean + 11},{y + n}L{x + 11},{y}Z', 'url(#leg)', FACE_INK, 3)
+        s += path(f'M{x + lean - 12},{y + n - 13}h24l1,13q-1,4 -5,4h-16q-4,0 -5,-4Z', '#7A3B1E', '#4A1E0C', 3)
+        s += path(f'M{x + lean - 7},{y + n - 8}h8', stroke='#B8714A', sw=3)
+    body = ring(144, 134, 72, 56, 13, 24)
+    s += fleece(body, ink) + ell(144, 134, 78, 60, 'url(#puff)')
+    s += ''.join(ell(x, y, r, r, 'url(#puff)') for x, y, r in sorted(ring(144, 136, 56, 42, 10, 21), key=lambda p: -p[1]))
+
+    face_defs, face = head(look, eyes, mouth, ears)
+    s += face
     s += fleece([(108, 96, 16), (180, 96, 16), (126, 98, 18), (162, 98, 18), (144, 100, 18), (122, 80, 20), (166, 80, 20), (144, 76, 22)], mix(base, ink, .55), 2.6)
     s += clip(color, 186, 88)
-    defs = (radial('puff', light, base, deep) + linear('leg', '#E9B68C', FACE) + radial('face', '#FFF6E6', FACE, '#FFCB9E', .45, .35)
-            + '<radialGradient id="blush"><stop offset="0" stop-color="#FF5F7F" stop-opacity=".75"/><stop offset="1" stop-color="#FF5F7F" stop-opacity="0"/></radialGradient>')
+    defs = (radial('puff', light, base, deep) + linear('leg', '#E9B68C', FACE) + face_defs)
     out = defs + f'<g transform="translate(144 246) scale({sx} {sy}) translate(-144 -246)">{s}</g>'
     if zzz:
         d = 'M220,44h20l-20,22h20M250,12h17l-17,18h17'

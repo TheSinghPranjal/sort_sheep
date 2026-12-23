@@ -18,8 +18,11 @@ import 'package:sort_sheep/features/garden/domain/garden_controller.dart'
 import 'package:sort_sheep/features/gameplay/domain/services/puzzle_solver_service.dart';
 import 'package:sort_sheep/features/gameplay/domain/services/shuffle_service.dart';
 import 'package:sort_sheep/features/gameplay/presentation/controllers/game_controller.dart';
+import 'package:sort_sheep/features/gameplay/presentation/widgets/time_up_card.dart';
+import 'package:sort_sheep/features/garden/presentation/garden_scene.dart';
 import 'package:sort_sheep/features/levels/domain/level_progress_service.dart';
 import 'package:sort_sheep/features/powerups/domain/power_up_manager.dart';
+import 'package:sort_sheep/features/settings/domain/settings_controller.dart';
 import 'package:sort_sheep/features/sheep/presentation/sheep_sprites.dart';
 
 import '../test/unit/support.dart';
@@ -153,7 +156,7 @@ Future<void> _shoot(WidgetTester tester, String name, Size size) async {
   await shot('level25_hint');
   navigator.pop();
   await wait(400);
-  for (final level in [17, 30, 100, 990, 1495, 1501, 1995, 2000]) {
+  for (final level in [6, 17, 30, 100, 990, 1495, 1501, 1995, 2000]) {
     await open(Routes.game, level);
     await shot('level$level');
     navigator.pop();
@@ -187,10 +190,48 @@ Future<void> _shoot(WidgetTester tester, String name, Size size) async {
   await shot('garden');
   navigator.pop();
   await wait(400);
+  await open(Routes.game, 40);
+  await tester.tap(find.bySemanticsLabel('Settings').last);
+  await wait(600);
+  await shot('settings');
+  navigator.pop();
+  await wait(400);
+  navigator.push(
+    PageRouteBuilder<void>(
+      pageBuilder: (_, _, _) => Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const GardenScene(calm: true),
+            TimeUpCard(onHome: () {}, onRetry: () {}),
+          ],
+        ),
+      ),
+    ),
+  );
+  await wait(700);
+  await shot('time_up');
+  navigator.pop();
+  await wait(400);
+  navigator.pop();
+  await wait(400);
   await open(Routes.game, 35);
   await shot('level35_decorated');
   navigator.pop();
   await wait(400);
   await shot('home_progress');
+  container.read(settingsProvider.notifier).setTheme(ThemePreference.dark);
+  await open(Routes.game, 6);
+  await shot('level6_dark');
+  navigator.pop();
+  await wait(400);
+  await open(Routes.levels);
+  await shot('levels_dark');
+  navigator.pop();
+  await wait(400);
+  await open(Routes.garden);
+  await shot('garden_dark');
+  navigator.pop();
+  await wait(400);
   await tester.pumpWidget(const SizedBox());
 }

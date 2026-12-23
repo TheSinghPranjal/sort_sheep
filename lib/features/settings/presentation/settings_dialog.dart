@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/sketch.dart';
+import '../../gameplay/presentation/widgets/candy.dart';
+import '../../home/presentation/glossy.dart';
 import '../domain/settings_controller.dart';
 
 Future<void> showSettings(
@@ -25,7 +26,6 @@ class _SettingsDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final control = ref.read(settingsProvider.notifier);
-    final colors = AppColors.of(context);
     void leaveThen(VoidCallback go) {
       Navigator.pop(context);
       go();
@@ -38,24 +38,23 @@ class _SettingsDialog extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 340),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: SketchPanel(
-              seed: 12,
+            child: CandyPanel(
+              radius: 34,
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 22),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Settings',
-                          style: Theme.of(context).textTheme.headlineMedium,
+                      const Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: GlossyText('Settings', size: 30),
                         ),
                       ),
-                      SketchButton.icon(
-                        'close',
+                      CandyRoundButton(
+                        icon: const CandyIcon('close', size: 22),
                         label: 'Close settings',
-                        size: 22,
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -80,12 +79,9 @@ class _SettingsDialog extends ConsumerWidget {
                     control.toggleHaptics,
                   ),
                   const SizedBox(height: 12),
-                  Align(
+                  const Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Theme',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    child: GlossyText('Theme'),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -94,23 +90,19 @@ class _SettingsDialog extends ConsumerWidget {
                         if (theme != ThemePreference.values.first)
                           const SizedBox(width: 8),
                         Expanded(
-                          child: SketchButton(
+                          child: CandyButton(
                             label: 'Theme, ${theme.label}',
                             onPressed: () => control.setTheme(theme),
                             color: settings.theme == theme
-                                ? colors.lightLeaf
-                                : colors.cream,
-                            seed: theme.index + 3,
+                                ? CandyColor.leaf
+                                : CandyColor.stone,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 10,
                             ),
                             child: Center(
                               child: FittedBox(
-                                child: Text(
-                                  theme.label,
-                                  style: Theme.of(context).textTheme.bodyMedium,
-                                ),
+                                child: GlossyText(theme.label, size: 16),
                               ),
                             ),
                           ),
@@ -124,19 +116,17 @@ class _SettingsDialog extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         if (onLevels != null)
-                          SketchButton.icon(
-                            'map',
+                          CandyRoundButton(
+                            icon: const HomeImage('icon_map', size: 40),
                             label: 'All levels',
-                            size: 40,
-                            color: colors.sky,
+                            color: CandyColor.sky,
                             onPressed: () => leaveThen(onLevels!),
                           ),
                         if (onHome != null)
-                          SketchButton.icon(
-                            'home',
+                          CandyRoundButton(
+                            icon: const CandyIcon('home', size: 40),
                             label: 'Home',
-                            size: 40,
-                            color: colors.lightLeaf,
+                            color: CandyColor.leaf,
                             onPressed: () => leaveThen(onHome!),
                           ),
                       ],
@@ -161,29 +151,26 @@ class _Toggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: SketchButton(
-        label: '$title, ${on ? 'on' : 'off'}',
-        onPressed: onTap,
-        color: on ? colors.lightLeaf : colors.cream,
-        seed: title.length,
-        child: Row(
-          children: [
-            SketchIcon('${icon}_${on ? 'on' : 'off'}', size: 32),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: CandyButton(
+      label: '$title, ${on ? 'on' : 'off'}',
+      onPressed: onTap,
+      color: on ? CandyColor.leaf : CandyColor.stone,
+      padding: const EdgeInsets.fromLTRB(14, 10, 16, 10),
+      child: Row(
+        children: [
+          CandyIcon('${icon}_${on ? 'on' : 'off'}', size: 32),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: GlossyText(title),
             ),
-            Text(
-              on ? 'On' : 'Off',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ],
-        ),
+          ),
+          GlossyText(on ? 'On' : 'Off'),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

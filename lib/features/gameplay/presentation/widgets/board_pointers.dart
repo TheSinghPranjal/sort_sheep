@@ -2,11 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
-import '../../../../core/widgets/sketch.dart';
 import '../../../hedges/presentation/pen_geometry.dart';
 import '../../../sheep/domain/wool.dart';
 import '../../../sheep/presentation/sheep_pose.dart';
 import '../../../sheep/presentation/sheep_widget.dart';
+import 'candy.dart';
 import 'hop_flight.dart';
 
 /// A hand tapping on a hedge, for the tutorial.
@@ -49,7 +49,7 @@ class _HandPointerState extends State<HandPointer>
             offset: Offset(0, _tap.value * size * .22),
             child: Transform.scale(scale: 1 - _tap.value * .1, child: child),
           ),
-          child: SketchIcon('hand', size: size),
+          child: CandyIcon('hand', size: size),
         ),
       ),
     );

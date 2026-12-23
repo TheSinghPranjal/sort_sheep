@@ -152,11 +152,20 @@ class _GlossyPainter extends CustomPainter {
 
 /// Chunky rounded lettering, optionally white with a dark outline.
 class GlossyText extends StatelessWidget {
-  const GlossyText(this.text, {super.key, this.size = 20, this.outline});
+  const GlossyText(
+    this.text, {
+    super.key,
+    this.size = 20,
+    this.outline,
+    this.color = glossyInk,
+  });
 
   final String text;
   final double size;
   final Color? outline;
+
+  /// Of the lettering, when it has no outline.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +182,7 @@ class GlossyText extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: size * .14),
       child: outline == null
-          ? Text(text, maxLines: 1, style: style(color: glossyInk))
+          ? Text(text, maxLines: 1, style: style(color: color))
           : Stack(
               children: [
                 Text(

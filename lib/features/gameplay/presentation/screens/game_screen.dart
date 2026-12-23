@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/sketch.dart';
+import '../../../../core/theme/palette.dart';
 import '../../../garden/presentation/garden_scene.dart';
+import '../../../home/presentation/glossy.dart';
 import '../../../levels/domain/level_config.dart';
 import '../../../levels/domain/level_progress_service.dart';
 import '../../../powerups/domain/power_up_manager.dart';
@@ -15,6 +15,7 @@ import '../../../tutorial/domain/tutorial.dart';
 import '../controllers/game_clock.dart';
 import '../controllers/game_controller.dart';
 import '../controllers/game_view_state.dart';
+import '../widgets/candy.dart';
 import '../widgets/game_board.dart';
 import '../widgets/time_up_card.dart';
 import '../widgets/tool_bar.dart';
@@ -172,63 +173,56 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
+    final moves = view.game.moveCount;
     return Row(
       children: [
-        SketchButton.icon('back', label: 'Back', size: 24, onPressed: onBack),
-        const SizedBox(width: 8),
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
+          child: Align(
             alignment: Alignment.centerLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Level ${view.level.levelId}',
-                  style: text.titleLarge?.copyWith(height: 1),
-                ),
-                Row(
-                  children: [
-                    Text(
-                      view.game.moveCount == 1
-                          ? '1 move'
-                          : '${view.game.moveCount} moves',
-                      style: text.bodyMedium?.copyWith(height: 1.1),
-                    ),
-                    if (view.game.remainingSeconds case final left?) ...[
-                      const SizedBox(width: 8),
-                      const SketchIcon('timer', size: 18),
-                      const SizedBox(width: 3),
-                      Text(
-                        '${left ~/ 60}:${'${left % 60}'.padLeft(2, '0')}',
-                        style: text.bodyMedium?.copyWith(
-                          height: 1.1,
-                          color: left <= 20
-                              ? AppColors.of(context).alarm
-                              : null,
-                        ),
+            child: LeafSign(
+              onBack: onBack,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GlossyText('Level ${view.level.levelId}', size: 24),
+                  Row(
+                    children: [
+                      GlossyText(
+                        moves == 1 ? '1 move' : '$moves moves',
+                        size: 16,
                       ),
+                      if (view.game.remainingSeconds case final left?) ...[
+                        const SizedBox(width: 8),
+                        const CandyIcon('timer', size: 18),
+                        const SizedBox(width: 3),
+                        GlossyText(
+                          '${left ~/ 60}:${'${left % 60}'.padLeft(2, '0')}',
+                          size: 16,
+                          color: left <= 20 ? candyAlarm : glossyInk,
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        CoinTag(ref.watch(powerUpManagerProvider).coins),
+        const SizedBox(width: 10),
+        CandyCoins(ref.watch(powerUpManagerProvider).coins),
         const SizedBox(width: 6),
-        SketchButton.icon(
-          'restart',
+        CandyRoundButton(
+          icon: const CandyIcon('restart', size: CandyRoundButton.iconSize),
           label: 'Restart level',
-          size: 24,
           onPressed: onRestart,
         ),
         const SizedBox(width: 6),
-        SketchButton.icon(
-          'settings',
+        CandyRoundButton(
+          icon: const HomeImage(
+            'icon_settings',
+            size: CandyRoundButton.iconSize,
+          ),
           label: 'Settings',
-          size: 24,
           onPressed: onSettings,
         ),
       ],
@@ -279,7 +273,6 @@ class _NoticeState extends State<_Notice> {
   @override
   Widget build(BuildContext context) {
     final line = _visible?.text ?? widget.fallback;
-    final colors = AppColors.of(context);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 180),
       child: line == null
@@ -287,12 +280,11 @@ class _NoticeState extends State<_Notice> {
           : Semantics(
               key: ValueKey(line),
               liveRegion: true,
-              child: SketchPanel(
-                seed: 3,
-                color: _visible != null ? colors.butter : colors.paper,
-                padding: const EdgeInsets.symmetric(
+              child: CandyPanel(
+                color: _visible != null ? CandyColor.butter : CandyColor.cream,
+                padding: EdgeInsets.symmetric(
                   horizontal: 22,
-                  vertical: 9,
+                  vertical: widget.onSkip == null ? 9 : 3,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -300,9 +292,10 @@ class _NoticeState extends State<_Notice> {
                     Flexible(
                       child: Text(
                         line,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyLarge?.copyWith(height: 1.05),
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          height: 1.05,
+                          color: glossyInk,
+                        ),
                         textAlign: TextAlign.center,
                         maxLines: 2,
                       ),
@@ -313,7 +306,7 @@ class _NoticeState extends State<_Notice> {
                         style: TextButton.styleFrom(
                           minimumSize: const Size(48, 36),
                           padding: const EdgeInsets.only(left: 10),
-                          foregroundColor: colors.darkLeaf,
+                          foregroundColor: Palette.darkLeaf,
                         ),
                         child: const Text('Skip'),
                       ),

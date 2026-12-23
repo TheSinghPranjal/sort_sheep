@@ -23,7 +23,6 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shuffle,
     required this.tallStone,
     required this.barrier,
-    required this.gardenScrim,
     required this.night,
     required this.alarm,
   });
@@ -45,7 +44,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color shuffle;
   final Color tallStone;
   final Color barrier;
-  final Color gardenScrim;
 
   /// Laid over a scene in full view, so dark mode dims it. Clear in light mode.
   final Color night;
@@ -71,7 +69,6 @@ class AppColors extends ThemeExtension<AppColors> {
     shuffle: Color(0xFFE2D3F0),
     tallStone: Color(0xFFFBE3C0),
     barrier: Color(0x476B5344),
-    gardenScrim: Color(0x61FFF4DF),
     night: Color(0x00000000),
     alarm: Color(0xFFB4413A),
   );
@@ -94,7 +91,6 @@ class AppColors extends ThemeExtension<AppColors> {
     shuffle: Color(0xFF4A3F5C),
     tallStone: Color(0xFF5A4634),
     barrier: Color(0xB31A1410),
-    gardenScrim: Color(0x992A211C),
     night: Color(0x8C141B33),
     alarm: Color(0xFFFF9C8C),
   );
@@ -142,7 +138,6 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? shuffle,
     Color? tallStone,
     Color? barrier,
-    Color? gardenScrim,
     Color? night,
     Color? alarm,
   }) => AppColors(
@@ -163,7 +158,6 @@ class AppColors extends ThemeExtension<AppColors> {
     shuffle: shuffle ?? this.shuffle,
     tallStone: tallStone ?? this.tallStone,
     barrier: barrier ?? this.barrier,
-    gardenScrim: gardenScrim ?? this.gardenScrim,
     night: night ?? this.night,
     alarm: alarm ?? this.alarm,
   );
@@ -190,7 +184,6 @@ class AppColors extends ThemeExtension<AppColors> {
       shuffle: mix(shuffle, other.shuffle),
       tallStone: mix(tallStone, other.tallStone),
       barrier: mix(barrier, other.barrier),
-      gardenScrim: mix(gardenScrim, other.gardenScrim),
       night: mix(night, other.night),
       alarm: mix(alarm, other.alarm),
     );

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/sketch.dart';
+import '../../../home/presentation/glossy.dart';
 import '../../../powerups/domain/power_up.dart';
 import '../../../powerups/domain/power_up_manager.dart';
 import '../controllers/game_controller.dart';
 import '../controllers/game_view_state.dart';
+import 'candy.dart';
 
 /// Undo, hint, shuffle and add hedge.
 class ToolBar extends ConsumerWidget {
@@ -18,7 +18,6 @@ class ToolBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(powerUpManagerProvider);
-    final colors = AppColors.of(context);
     final game = view.game;
     final ready = game.isSettled && !game.isCompleted;
 
@@ -26,7 +25,7 @@ class ToolBar extends ConsumerWidget {
       PowerUp p,
       String icon,
       String title,
-      Color color,
+      CandyColor color,
       VoidCallback onTap, {
       bool enabled = true,
     }) {
@@ -53,7 +52,7 @@ class ToolBar extends ConsumerWidget {
           PowerUp.undo,
           'undo',
           'Undo',
-          colors.sky,
+          CandyColor.sky,
           controller.undo,
           enabled: game.canUndo,
         ),
@@ -61,7 +60,7 @@ class ToolBar extends ConsumerWidget {
           PowerUp.hint,
           'hint',
           'Hint',
-          colors.butter,
+          CandyColor.butter,
           controller.hint,
           enabled: !view.isThinking,
         ),
@@ -69,14 +68,14 @@ class ToolBar extends ConsumerWidget {
           PowerUp.shuffle,
           'shuffle',
           'Shuffle',
-          colors.shuffle,
+          CandyColor.lilac,
           controller.shuffle,
         ),
         tool(
           PowerUp.addHedge,
           'add_hedge',
           'Add hedge',
-          colors.lightLeaf,
+          CandyColor.leaf,
           controller.addHedge,
         ),
       ],
@@ -96,7 +95,7 @@ class _Tool extends StatelessWidget {
 
   final String icon;
   final String title;
-  final Color color;
+  final CandyColor color;
 
   /// Uses left; null means unlimited, zero shows the price instead.
   final int? badge;
@@ -105,7 +104,6 @@ class _Tool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final stock = switch (badge) {
       null => '',
       0 => ', costs $price coins',
@@ -118,17 +116,15 @@ class _Tool extends StatelessWidget {
         children: [
           SizedBox(
             width: double.infinity,
-            child: SketchButton(
+            child: CandyButton(
+              color: color,
               label: '$title$stock',
               onPressed: onTap,
-              color: color,
-              seed: title.length,
-              padding: const EdgeInsets.fromLTRB(4, 9, 4, 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SketchIcon(icon, size: 34),
-                  FittedBox(child: Text(title, style: text.bodyMedium)),
+                  CandyIcon(icon, size: 36),
+                  FittedBox(child: GlossyText(title, size: 17)),
                 ],
               ),
             ),
@@ -139,7 +135,7 @@ class _Tool extends StatelessWidget {
               top: -7,
               child: IgnorePointer(
                 child: ExcludeSemantics(
-                  child: SketchPanel(
+                  child: CandyPanel(
                     radius: 14,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
@@ -148,11 +144,8 @@ class _Tool extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (badge == 0) const SketchIcon('coin', size: 14),
-                        Text(
-                          '${badge == 0 ? price : badge}',
-                          style: text.bodyMedium?.copyWith(height: 1),
-                        ),
+                        if (badge == 0) const HomeImage('icon_coin', size: 14),
+                        GlossyText('${badge == 0 ? price : badge}', size: 16),
                       ],
                     ),
                   ),

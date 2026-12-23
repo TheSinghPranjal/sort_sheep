@@ -2,9 +2,10 @@ import 'package:flutter/material.dart' hide Decoration;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../gameplay/presentation/widgets/game_backdrop.dart';
 import '../domain/garden_controller.dart';
 
-/// The painted garden with the player's decorations in it.
+/// The bright garden with the player's decorations in it.
 class GardenScene extends ConsumerWidget {
   const GardenScene({
     super.key,
@@ -13,13 +14,13 @@ class GardenScene extends ConsumerWidget {
     this.background,
   });
 
-  /// Softens everything, so a puzzle in front stays easy to read.
+  /// Fades the decorations, so a puzzle in front stays easy to read.
   final bool calm;
 
   /// Lets decorations be dragged around.
   final bool editable;
 
-  /// Replaces the painted garden behind the decorations.
+  /// Replaces the usual garden behind the decorations. Dims itself at night.
   final Widget? background;
 
   @override
@@ -37,15 +38,7 @@ class GardenScene extends ConsumerWidget {
         return Stack(
           clipBehavior: Clip.hardEdge,
           children: [
-            Positioned.fill(
-              child:
-                  background ??
-                  Image.asset(
-                    'assets/images/backgrounds/garden_${landscape ? 'landscape' : 'portrait'}.webp',
-                    fit: BoxFit.cover,
-                    excludeFromSemantics: true,
-                  ),
-            ),
+            Positioned.fill(child: background ?? const GameBackdrop()),
             for (final e in placed)
               _Item(
                 key: ValueKey(e.key),
@@ -55,13 +48,8 @@ class GardenScene extends ConsumerWidget {
                 scene: size,
                 editable: editable,
                 faint: calm,
-                vivid: background != null,
               ),
-            if (calm)
-              Positioned.fill(
-                child: ColoredBox(color: AppColors.of(context).gardenScrim),
-              )
-            else if (background == null)
+            if (calm || background == null)
               Positioned.fill(
                 child: IgnorePointer(
                   child: ColoredBox(color: AppColors.of(context).night),
@@ -74,14 +62,6 @@ class GardenScene extends ConsumerWidget {
   }
 }
 
-/// Doubles saturation and lifts brightness a little; alpha is untouched.
-const _vividMatrix = <double>[
-  1.96, -.79, -.08, 0, 0, //
-  -.23, 1.4, -.08, 0, 0, //
-  -.23, -.79, 2.11, 0, 0, //
-  0, 0, 0, 1, 0,
-];
-
 class _Item extends ConsumerStatefulWidget {
   const _Item({
     super.key,
@@ -91,7 +71,6 @@ class _Item extends ConsumerStatefulWidget {
     required this.scene,
     required this.editable,
     required this.faint,
-    required this.vivid,
   });
 
   final Decoration decoration;
@@ -100,9 +79,6 @@ class _Item extends ConsumerStatefulWidget {
   final Size scene;
   final bool editable;
   final bool faint;
-
-  /// Richer colours, to sit in a brighter scene.
-  final bool vivid;
 
   @override
   ConsumerState<_Item> createState() => _ItemState();
@@ -115,18 +91,12 @@ class _ItemState extends ConsumerState<_Item> {
   @override
   Widget build(BuildContext context) {
     final at = _dragged ?? widget.position;
-    Widget image = Image.asset(
+    final image = Image.asset(
       'assets/images/decorations/${widget.decoration.asset}.webp',
       width: widget.width,
       opacity: widget.faint ? const AlwaysStoppedAnimation(.5) : null,
       semanticLabel: widget.decoration.title,
     );
-    if (widget.vivid) {
-      image = ColorFiltered(
-        colorFilter: const ColorFilter.matrix(_vividMatrix),
-        child: image,
-      );
-    }
     return Positioned(
       left: at.dx * widget.scene.width - widget.width / 2,
       bottom: (1 - at.dy) * widget.scene.height,

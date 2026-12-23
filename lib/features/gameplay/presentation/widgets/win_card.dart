@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/sketch.dart';
+import '../../../home/presentation/glossy.dart';
 import '../../../rewards/domain/reward_calculator.dart';
 import '../controllers/game_view_state.dart';
+import 'candy.dart';
 
 class WinCard extends StatefulWidget {
   const WinCard({
@@ -53,10 +54,7 @@ class _WinCardState extends State<WinCard> with SingleTickerProviderStateMixin {
           animation: _show,
           builder: (context, _) => Transform.scale(
             scale: .7 + .3 * _phase(0, .35),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 350),
-              child: _card(context),
-            ),
+            child: _card(context),
           ),
         ),
       ),
@@ -64,101 +62,92 @@ class _WinCardState extends State<WinCard> with SingleTickerProviderStateMixin {
   );
 
   Widget _card(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final small = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: glossyInk);
     final WinSummary(:reward, :moves, :bestMoves, :gift) = widget.summary;
-    return SketchPanel(
-      seed: 9,
-      radius: 34,
-      padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('Level ${widget.levelId}', style: text.titleMedium),
-          Text(
-            'All tucked in!',
-            style: text.headlineMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Semantics(
-            label: '${reward.stars} of 3 stars',
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: i == 1 ? 14 : 0),
-                    child: Stack(
-                      children: [
-                        const SketchIcon('star_empty', size: 76),
-                        if (i < reward.stars)
-                          Transform.scale(
-                            scale: _phase(.3 + i * .18, .55 + i * .18),
-                            child: const SketchIcon('star', size: 76),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text('$moves moves  ·  best $bestMoves', style: text.titleMedium),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SketchIcon('coin', size: 32),
-              const SizedBox(width: 6),
-              Text('+${reward.coins}', style: text.titleLarge),
-            ],
-          ),
-          if (reward.earnedBell)
-            Text(
-              'Golden bell! +${RewardCalculator.bellBonus} coins included',
-              style: text.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          if (gift)
-            Text(
-              'A gift: one more of each helper',
-              style: text.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          const SizedBox(height: 16),
-          Row(
+    return CandyCard(
+      children: [
+        GlossyText('Level ${widget.levelId}', size: 18),
+        const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GlossyText('All tucked in!', size: 34),
+        ),
+        const SizedBox(height: 6),
+        Semantics(
+          label: '${reward.stars} of 3 stars',
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SketchButton.icon(
-                'home',
-                label: 'Home',
-                size: 34,
-                onPressed: widget.onHome,
-              ),
-              const SizedBox(width: 10),
-              SketchButton.icon(
-                'restart',
-                label: 'Play again',
-                size: 34,
-                onPressed: widget.onReplay,
-              ),
-              if (widget.onNext != null) ...[
-                const SizedBox(width: 10),
-                SketchButton(
-                  label: 'Next level',
-                  onPressed: widget.onNext,
-                  color: AppColors.of(context).lightLeaf,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 14,
+              for (var i = 0; i < 3; i++)
+                Padding(
+                  padding: EdgeInsets.only(bottom: i == 1 ? 14 : 0),
+                  child: Stack(
+                    children: [
+                      const CandyIcon('star_empty', size: 76),
+                      if (i < reward.stars)
+                        Transform.scale(
+                          scale: _phase(.3 + i * .18, .55 + i * .18),
+                          child: const HomeImage('icon_star', size: 76),
+                        ),
+                    ],
                   ),
-                  child: Text('Next', style: text.titleLarge),
                 ),
-              ],
             ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: GlossyText('$moves moves  ·  best $bestMoves', size: 18),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HomeImage('icon_coin', size: 32),
+            const SizedBox(width: 6),
+            GlossyText('+${reward.coins}', size: 24),
+          ],
+        ),
+        if (reward.earnedBell)
+          Text(
+            'Golden bell! +${RewardCalculator.bellBonus} coins included',
+            style: small,
+            textAlign: TextAlign.center,
+          ),
+        if (gift)
+          Text(
+            'A gift: one more of each helper',
+            style: small,
+            textAlign: TextAlign.center,
+          ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CandyRoundButton(
+              icon: const CandyIcon('home', size: 34),
+              label: 'Home',
+              onPressed: widget.onHome,
+            ),
+            const SizedBox(width: 10),
+            CandyRoundButton(
+              icon: const CandyIcon('restart', size: 34),
+              label: 'Play again',
+              onPressed: widget.onReplay,
+            ),
+            if (widget.onNext != null) ...[
+              const SizedBox(width: 10),
+              CandyNextButton(
+                title: 'Next',
+                label: 'Next level',
+                onPressed: widget.onNext,
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 }
