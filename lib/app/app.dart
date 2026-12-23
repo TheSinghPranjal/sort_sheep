@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/audio/audio_manager.dart';
@@ -43,8 +44,16 @@ class _SheepSortAppState extends ConsumerState<SheepSortApp> {
       themeMode: theme.mode,
       onGenerateRoute: Routes.onGenerate,
       // Large system text is honoured up to what the hand-drawn buttons can hold.
-      builder: (context, child) =>
-          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: child!),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        // Clock and battery stay readable whatever the phone's own theme is.
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.25,
+          child: child!,
+        ),
+      ),
     );
   }
 }

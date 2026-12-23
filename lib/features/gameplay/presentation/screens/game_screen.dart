@@ -204,7 +204,9 @@ class _Header extends ConsumerWidget {
                         '${left ~/ 60}:${'${left % 60}'.padLeft(2, '0')}',
                         style: text.bodyMedium?.copyWith(
                           height: 1.1,
-                          color: left <= 20 ? const Color(0xFFB4413A) : null,
+                          color: left <= 20
+                              ? AppColors.of(context).alarm
+                              : null,
                         ),
                       ),
                     ],

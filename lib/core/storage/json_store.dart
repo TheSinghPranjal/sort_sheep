@@ -48,9 +48,18 @@ class HiveJsonStore extends JsonStore {
 
   final Box<String> _box;
 
-  static Future<HiveJsonStore> open() async {
-    await Hive.initFlutter();
-    return HiveJsonStore._(await Hive.openBox<String>('sheep_sort'));
+  /// If the file cannot be opened (full disk, damaged storage) the game still
+  /// starts, just without saving. The file itself is left alone for next time.
+  static Future<JsonStore> open() async {
+    try {
+      await Hive.initFlutter();
+      return HiveJsonStore._(await Hive.openBox<String>('sheep_sort'));
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('Saves unavailable: $error');
+      }
+      return MemoryStore();
+    }
   }
 
   @override

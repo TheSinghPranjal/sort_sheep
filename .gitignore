@@ -62,5 +62,10 @@ key.properties
 **/*service-account*.json
 **/*credentials*.json
 upload-keystore.jks
+*.p8
+*.mobileprovision
+*.aab
+*.apk
+/android/build/
 local.properties
 **/local.properties

@@ -24,6 +24,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.tallStone,
     required this.barrier,
     required this.gardenScrim,
+    required this.night,
+    required this.alarm,
   });
 
   final Color ink;
@@ -45,6 +47,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color barrier;
   final Color gardenScrim;
 
+  /// Laid over a scene in full view, so dark mode dims it. Clear in light mode.
+  final Color night;
+
+  /// Time running out.
+  final Color alarm;
+
   static const light = AppColors(
     ink: Palette.ink,
     inkSoft: Palette.inkSoft,
@@ -64,6 +72,8 @@ class AppColors extends ThemeExtension<AppColors> {
     tallStone: Color(0xFFFBE3C0),
     barrier: Color(0x476B5344),
     gardenScrim: Color(0x61FFF4DF),
+    night: Color(0x00000000),
+    alarm: Color(0xFFB4413A),
   );
 
   static const dark = AppColors(
@@ -72,11 +82,11 @@ class AppColors extends ThemeExtension<AppColors> {
     cream: Color(0xFF2A211C),
     paper: Color(0xFF3A2E27),
     sage: Color(0xFF7A9464),
-    lightLeaf: Color(0xFF6F8A58),
+    lightLeaf: Color(0xFF566F40),
     hedge: Color(0xFF7EAB72),
     darkLeaf: Color(0xFFA8C99A),
     pink: Color(0xFFC98494),
-    butter: Color(0xFFC9B06A),
+    butter: Color(0xFF7D6428),
     sky: Color(0xFF3D5560),
     wood: Color(0xFF8A6A48),
     gold: Color(0xFFD4A03A),
@@ -85,6 +95,8 @@ class AppColors extends ThemeExtension<AppColors> {
     tallStone: Color(0xFF5A4634),
     barrier: Color(0xB31A1410),
     gardenScrim: Color(0x992A211C),
+    night: Color(0x8C141B33),
+    alarm: Color(0xFFFF9C8C),
   );
 
   static AppColors of(BuildContext context) =>
@@ -131,6 +143,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? tallStone,
     Color? barrier,
     Color? gardenScrim,
+    Color? night,
+    Color? alarm,
   }) => AppColors(
     ink: ink ?? this.ink,
     inkSoft: inkSoft ?? this.inkSoft,
@@ -150,6 +164,8 @@ class AppColors extends ThemeExtension<AppColors> {
     tallStone: tallStone ?? this.tallStone,
     barrier: barrier ?? this.barrier,
     gardenScrim: gardenScrim ?? this.gardenScrim,
+    night: night ?? this.night,
+    alarm: alarm ?? this.alarm,
   );
 
   @override
@@ -175,6 +191,8 @@ class AppColors extends ThemeExtension<AppColors> {
       tallStone: mix(tallStone, other.tallStone),
       barrier: mix(barrier, other.barrier),
       gardenScrim: mix(gardenScrim, other.gardenScrim),
+      night: mix(night, other.night),
+      alarm: mix(alarm, other.alarm),
     );
   }
 }

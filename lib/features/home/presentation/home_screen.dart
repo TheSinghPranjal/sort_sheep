@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/router.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/sketch.dart';
 import '../../gameplay/presentation/controllers/game_controller.dart';
 import '../../garden/presentation/garden_scene.dart';
@@ -221,6 +222,7 @@ class _Backdrop extends StatelessWidget {
               child: HomeImage('corner', size: corner),
             ),
           ),
+          ColoredBox(color: AppColors.of(context).night),
         ],
       );
     },

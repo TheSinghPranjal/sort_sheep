@@ -142,12 +142,27 @@ class SketchPanel extends StatelessWidget {
 class SketchIcon extends StatelessWidget {
   const SketchIcon(this.name, {super.key, this.size = 30});
 
+  /// Plain pencil lines without any fill, which would vanish on dark paper.
+  static const _lineDrawings = {
+    'back',
+    'close',
+    'next',
+    'restart',
+    'shuffle',
+    'undo',
+  };
+
   final String name;
   final double size;
 
   @override
   Widget build(BuildContext context) => Image.asset(
     'assets/images/icons/$name.webp',
+    color:
+        Theme.of(context).brightness == Brightness.dark &&
+            _lineDrawings.contains(name)
+        ? AppColors.of(context).ink
+        : null,
     width: size,
     height: size,
     excludeFromSemantics: true,

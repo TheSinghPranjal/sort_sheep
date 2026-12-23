@@ -60,6 +60,12 @@ class GardenScene extends ConsumerWidget {
             if (calm)
               Positioned.fill(
                 child: ColoredBox(color: AppColors.of(context).gardenScrim),
+              )
+            else if (background == null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(color: AppColors.of(context).night),
+                ),
               ),
           ],
         );
