@@ -62,6 +62,7 @@ key.properties
 **/*service-account*.json
 **/*credentials*.json
 upload-keystore.jks
+android/app/keystore/
 *.p8
 *.mobileprovision
 *.aab
